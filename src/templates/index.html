@@ -1,0 +1,155 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>PhishGuard - Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="/static/app.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+  <style>
+    .stats-card {
+      transition: transform 0.2s;
+    }
+    .stats-card:hover {
+      transform: translateY(-5px);
+    }
+    .risk-malicious { color: #dc3545; }
+    .risk-suspicious { color: #ffc107; }
+    .risk-safe { color: #28a745; }
+  </style>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">PhishGuard</a>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <div class="row mb-4">
+      <div class="col">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Analisar URL</h5>
+            <form id="f" class="input-group">
+              <input type="url" id="u" class="form-control" placeholder="https://exemplo.com" required>
+              <button class="btn btn-primary">Analisar</button>
+            </form>
+            <pre id="out" class="mt-3 p-3 bg-light rounded text-dark"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card stats-card bg-white shadow-sm">
+          <div class="card-body text-center">
+            <h6 class="text-muted">Total de Análises</h6>
+            <h2 id="total-scans">-</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card bg-white shadow-sm">
+          <div class="card-body text-center">
+            <h6 class="text-muted">Maliciosos</h6>
+            <h2 id="malicious-count" class="risk-malicious">-</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card bg-white shadow-sm">
+          <div class="card-body text-center">
+            <h6 class="text-muted">Suspeitos</h6>
+            <h2 id="suspicious-count" class="risk-suspicious">-</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card bg-white shadow-sm">
+          <div class="card-body text-center">
+            <h6 class="text-muted">Seguros</h6>
+            <h2 id="safe-count" class="risk-safe">-</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <canvas id="stats"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <canvas id="timeline"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title mb-0">Histórico de Análises</h5>
+          <div class="btn-group">
+            <button id="refresh" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-clockwise"></i> Atualizar
+            </button>
+            <a href="/export/csv" class="btn btn-outline-secondary">Exportar CSV</a>
+            <a href="/export/json" class="btn btn-outline-secondary">Exportar JSON</a>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-8">
+            <input type="search" id="search" class="form-control" placeholder="Buscar URLs...">
+          </div>
+          <div class="col-md-4">
+            <select id="risk-filter" class="form-select">
+              <option value="all">Todos os níveis de risco</option>
+              <option value="malicious">Maliciosos</option>
+              <option value="suspicious">Suspeitos</option>
+              <option value="safe">Seguros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table id="hist" class="table table-hover">
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>URL</th>
+                <th>Score</th>
+                <th>Classificação</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/dashboard.js"></script>
+  <script src="/static/app.js"></script>
+  <script>
+    // Inicializa o dashboard quando a página carregar
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadDashboardData();
+      updateHistoryTable(await loadHistory());
+    });
+  </script>
+</body>
+</html>

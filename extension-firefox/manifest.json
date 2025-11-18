@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "PhishGuard",
+  "version": "1.0",
+  "description": "Verifica URLs em tempo real via API local.",
+  "permissions": [
+    "webRequest", "webRequestBlocking", "<all_urls>", "notifications", "storage", "contextMenus"
+  ],
+  "background": {"scripts": ["background.js"]},
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content.js"],
+    "run_at": "document_start"
+  }],
+  "options_ui": {"page": "options.html", "open_in_tab": true}
+}

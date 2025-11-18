@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>PhishGuard - Opções</h1>
+    <label>API URL <input id="api" /></label><br>
+    <label>Sensibilidade (0-100) <input id="sens" type="number" min="0" max="100" /></label><br>
+    <label>Whitelist (separado por vírgula) <input id="wl" /></label><br>
+    <button id="save">Salvar</button>
+    <script>
+      const DEF = { api: "http://localhost:8000", sensitivity: 70, whitelist: [] };
+      async function load(){
+        const cfg = await browser.storage.local.get(DEF);
+        document.getElementById('api').value = cfg.api || DEF.api;
+        document.getElementById('sens').value = cfg.sensitivity || DEF.sensitivity;
+        document.getElementById('wl').value = (cfg.whitelist||[]).join(',');
+      }
+      document.getElementById('save').onclick = async ()=>{
+        const api = document.getElementById('api').value.trim();
+        const sensitivity = parseInt(document.getElementById('sens').value,10);
+        const wl = document.getElementById('wl').value.split(',').map(s=>s.trim()).filter(Boolean);
+        await browser.storage.local.set({api, sensitivity, whitelist: wl});
+        alert('Salvo!');
+      };
+      load();
+    </script>
+  </body>
+</html>
